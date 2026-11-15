@@ -1,0 +1,28 @@
+
+spring:
+  application:
+    name: studentmanagement
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/labdb
+    username: postgres
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
+management:
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+  health:
+    db:
+      enabled: true
