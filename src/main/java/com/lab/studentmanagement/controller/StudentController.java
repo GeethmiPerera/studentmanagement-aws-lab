@@ -1,6 +1,7 @@
 
 package com.lab.studentmanagement.controller;
 
+import com.lab.studentmanagement.dto.StudentDTO;
 import com.lab.studentmanagement.entity.Student;
 import com.lab.studentmanagement.service.StudentService;
 
@@ -20,32 +21,62 @@ public class StudentController {
         this.studentService = studentService;
     }
 
+    // Convert Student entity to DTO
+    private StudentDTO toDTO(Student student) {
+        return new StudentDTO(
+                student.getId(),
+                student.getName(),
+                student.getEmail(),
+                student.getCourse()
+        );
+    }
+
+    // Convert DTO to Student entity
+    private Student toEntity(StudentDTO dto) {
+        Student student = new Student();
+        student.setName(dto.name());
+        student.setEmail(dto.email());
+        student.setCourse(dto.course());
+        return student;
+    }
+
     // Get all students
     @GetMapping
-    public List<Student> getAllStudents() {
-        return studentService.getAllStudents();
+    public List<StudentDTO> getAllStudents() {
+        return studentService.getAllStudents()
+                .stream()
+                .map(this::toDTO)
+                .toList();
     }
 
     // Get student by ID
     @GetMapping("/{id}")
-    public Student getStudentById(@PathVariable Long id) {
-        return studentService.getStudentById(id);
+    public StudentDTO getStudentById(@PathVariable Long id) {
+        return toDTO(studentService.getStudentById(id));
     }
 
     // Add a new student
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Student addStudent(@Valid @RequestBody Student student) {
-        return studentService.addStudent(student);
+    public StudentDTO addStudent(
+            @Valid @RequestBody StudentDTO studentDTO) {
+
+        Student student = toEntity(studentDTO);
+        Student savedStudent = studentService.addStudent(student);
+
+        return toDTO(savedStudent);
     }
 
     // Update student
     @PutMapping("/{id}")
-    public Student updateStudent(
+    public StudentDTO updateStudent(
             @PathVariable Long id,
-            @Valid @RequestBody Student student) {
+            @Valid @RequestBody StudentDTO studentDTO) {
 
-        return studentService.updateStudent(id, student);
+        Student student = toEntity(studentDTO);
+        Student updatedStudent = studentService.updateStudent(id, student);
+
+        return toDTO(updatedStudent);
     }
 
     // Delete student
