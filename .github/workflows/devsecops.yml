@@ -29,7 +29,7 @@ jobs:
     steps:
       - name: Download source code
         uses: actions/checkout@v4
-         with:
+        with:
           fetch-depth: 0
 
       - name: Install Java 17
